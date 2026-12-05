@@ -6,8 +6,13 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f6f8",
-  "theme_color": "#ffd400",
+  "theme_color": "#F5CE45",
   "icons": [
-    { "src": "mascota-rio-piedras.jpg", "sizes": "any", "type": "image/jpeg", "purpose": "any" }
+    {
+      "src": "mascota-rio-piedras.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
   ]
 }

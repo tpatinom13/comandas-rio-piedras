@@ -1,6 +1,14 @@
-# Tienda Mixta Río Piedras · Comandas
+# Tienda Mixta Río Piedras
 
-**Versión 17 · ajustes de menú, papelera de pedidos y renovación visual**
+## V18 · Rediseño visual
+
+- Paleta de marca: amarillo muestreado de la imagen original de la mascota (`#F5CE45`).
+- Cabecera sólida, navegación y paneles con jerarquía visual refinada.
+- Ilustraciones SVG individuales para los 11 productos del menú y las 6 adiciones.
+- Recursos gráficos locales precargados por el service worker para conservar su disponibilidad sin conexión.
+- Cambios exclusivamente visuales: no se modificaron `logic.js`, `Code.gs`, los identificadores, precios, estructuras de pedidos ni sincronización.
+
+**Versión 18 · rediseño visual sin cambios funcionales**
 
 Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliación de pedidos de tienda y cierre diario. Está pensada para tablet y computador, y puede conservar una copia local para seguir registrando cuando se cae Internet.
 
@@ -12,11 +20,12 @@ Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliaci
 - `sw.js`: caché de la aplicación para abrirla sin conexión después de la primera carga.
 - `manifest.webmanifest`: instalación como aplicación web.
 - `mascota-rio-piedras.jpg`: imagen de marca.
+- `assets/icons/`: ilustraciones vectoriales individuales de productos y adiciones.
 - `tests/logic.test.js`: pruebas de cálculos y migración.
 
-## Interfaz visual V17
+## Interfaz visual V18
 
-La interfaz adopta la referencia visual compartida: cabecera amarilla, navegación azul marino, paneles blancos, tarjetas de producto con ilustraciones decorativas, jerarquía tipográfica más marcada y una distribución de productos/comanda en dos columnas en escritorio. En pantallas pequeñas se apila en una sola columna. Los cambios son visuales y no modifican los cálculos ni los flujos de pago.
+La interfaz adopta la referencia visual compartida: cabecera amarilla, navegación azul marino, paneles blancos, tarjetas de producto con ilustraciones SVG específicas para cada producto y adición, jerarquía tipográfica más marcada y una distribución de productos/comanda en dos columnas en escritorio. En pantallas pequeñas se apila en una sola columna. Los cambios son visuales y no modifican los cálculos ni los flujos de pago.
 
 ## Funciones incluidas
 
@@ -148,6 +157,7 @@ Con Node.js instalado, desde la raíz del proyecto ejecuta:
 node tests/logic.test.js
 node tests/apps_script.test.js
 node tests/structure.test.js
+node tests/visual-assets.test.js
 ```
 
 Estas pruebas verifican los cálculos de domicilios, pagos, combos, conciliación y migración de pedidos antiguos. También conviene ejecutar las pruebas operativas de la sección siguiente en un dispositivo real.
