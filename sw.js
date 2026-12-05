@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rio-piedras-shell-v1';
+const CACHE_NAME = 'rio-piedras-shell-v2';
 const SHELL = ['./', './index.html', './logic.js', './manifest.webmanifest', './mascota-rio-piedras.jpg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

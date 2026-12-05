@@ -13,6 +13,7 @@
   });
   const SODA_COST = 3500;
   const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
+  const LEGACY_PRODUCT_NAMES = Object.freeze({ salchiplonganiza: 'Salchilonganiza', salchipapa: 'Salchipapa sencilla' });
   const integer = (value, min = 0, max = 100000000) => {
     const n = Number(value);
     return Number.isSafeInteger(n) ? Math.min(max, Math.max(min, n)) : min;
@@ -32,7 +33,7 @@
     const source = raw && typeof raw === 'object' ? raw : {};
     const items = Array.isArray(source.items) ? source.items.slice(0, 200).map(item => ({
       id: String(item.id || ''),
-      name: String(item.name || 'Producto').slice(0, 100),
+      name: String(LEGACY_PRODUCT_NAMES[norm(item.name)] || item.name || 'Producto').slice(0, 100),
       price: integer(item.price),
       qty: integer(item.qty, 1, 999),
       category: String(item.category || 'Otros productos').slice(0, 50),

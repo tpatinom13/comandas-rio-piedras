@@ -1,6 +1,6 @@
 # Tienda Mixta Río Piedras · Comandas
 
-**Versión 16 · reconstrucción operativa y sincronización bidireccional**
+**Versión 17 · ajustes de menú, papelera de pedidos y renovación visual**
 
 Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliación de pedidos de tienda y cierre diario. Está pensada para tablet y computador, y puede conservar una copia local para seguir registrando cuando se cae Internet.
 
@@ -14,6 +14,10 @@ Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliaci
 - `mascota-rio-piedras.jpg`: imagen de marca.
 - `tests/logic.test.js`: pruebas de cálculos y migración.
 
+## Interfaz visual V17
+
+La interfaz adopta la referencia visual compartida: cabecera amarilla, navegación azul marino, paneles blancos, tarjetas de producto con ilustraciones decorativas, jerarquía tipográfica más marcada y una distribución de productos/comanda en dos columnas en escritorio. En pantallas pequeñas se apila en una sola columna. Los cambios son visuales y no modifican los cálculos ni los flujos de pago.
+
 ## Funciones incluidas
 
 ### Pedidos
@@ -21,12 +25,13 @@ Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliaci
 - Menú inicial de 11 productos y 6 adiciones.
 - Productos libres con nombre, precio y cantidad, sin alterar el catálogo fijo.
 - Nombre de cliente o mesa obligatorio.
-- Selección de varias salsas mediante botones y campo de indicaciones.
+- Selección de varias salsas mediante botones: Rosada, Ajo, Piña, Tártara, BBQ, Tomate, Mostaza, Aguacate, Maíz, Brasa ahumada, Búfalo y Sin salsas.
+- Los pedidos anulados desaparecen de Pedidos activos y pasan a la Papelera. Desde allí se pueden recuperar sin perder su historial ni su identificador.
 - Pago en efectivo, transferencia o mixto.
 - Origen del pedido: tienda o venta directa.
 - Edición de una comanda existente sin crear otro ID ni otra fila en Sheets.
 - Estados: Pendiente, Preparando y Entregado.
-- Anulación y restauración de pedidos.
+- Anulación con papelera recuperable, fecha de anulación y restauración.
 
 ### Domicilios
 
@@ -129,11 +134,11 @@ La sincronización descarga el historial central y envía cambios locales. Si do
 | Arepa en combo | $23.000 |
 | Salchipapa especial | $25.000 |
 | Tocipapa | $25.000 |
-| Salchiplonganiza | $25.000 |
-| Salchipapa | $17.000 |
+| Salchilonganiza | $25.000 |
+| Salchipapa sencilla | $17.000 |
 | Chuzo de pollo | $22.000 |
 
-Adiciones: queso $4.000, tocineta $6.000, salchicha $4.000, carne $6.000, papas $5.000 y huevos $2.000.
+Adiciones: queso $4.000, tocineta $6.000, salchicha $6.000, carne $6.000, papas $5.000 y huevos $2.000.
 
 ## Pruebas locales
 

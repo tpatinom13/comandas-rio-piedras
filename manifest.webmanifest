@@ -5,7 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fffaf0",
+  "background_color": "#f5f6f8",
   "theme_color": "#ffd400",
   "icons": [
     { "src": "mascota-rio-piedras.jpg", "sizes": "any", "type": "image/jpeg", "purpose": "any" }
