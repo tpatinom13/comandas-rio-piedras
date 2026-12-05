@@ -1,5 +1,12 @@
 # Tienda Mixta Río Piedras
 
+## V19 · Confirmación rápida de entrega
+
+- Los estados Pendiente, En preparación y Entregado se seleccionan directamente desde la tarjeta del pedido.
+- Entregado se representa con una casilla tipo botón que se marca en verde.
+- Si se desmarca, el pedido vuelve al estado anterior (Pendiente o En preparación); si no tenía estado previo, vuelve a Pendiente.
+- Cada cambio incrementa la revisión del pedido y queda listo para sincronizarse con Drive.
+
 ## V18 · Rediseño visual
 
 - Paleta de marca: amarillo muestreado de la imagen original de la mascota (`#F5CE45`).
@@ -8,7 +15,7 @@
 - Recursos gráficos locales precargados por el service worker para conservar su disponibilidad sin conexión.
 - Cambios exclusivamente visuales: no se modificaron `logic.js`, `Code.gs`, los identificadores, precios, estructuras de pedidos ni sincronización.
 
-**Versión 18 · rediseño visual sin cambios funcionales**
+**Versión 19 · rediseño visual V18 más control reversible de entrega**
 
 Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliación de pedidos de tienda y cierre diario. Está pensada para tablet y computador, y puede conservar una copia local para seguir registrando cuando se cae Internet.
 
@@ -180,3 +187,8 @@ Estas pruebas verifican los cálculos de domicilios, pagos, combos, conciliació
 - [ ] Comparar el cierre de caja con el efectivo y las transferencias reales.
 
 **Estado de validación de esta entrega:** el código y las pruebas de lógica pueden verificarse localmente. La conexión real con tu hoja, la publicación en GitHub Pages y las pruebas con dos dispositivos requieren ejecutarse desde tus cuentas y equipos; no se consideran verificadas hasta completar la lista anterior.
+
+
+## V19 - Confirmación rápida de entrega
+
+En la lista de pedidos, el estado se controla con botones directos: Pendiente, En preparación y Entregado. El control Entregado funciona como una casilla reversible: al marcarlo se pone verde y al desmarcarlo restaura el estado previo (Pendiente o En preparación). Si el pedido no tenía un estado previo guardado, vuelve a Pendiente. Cada cambio se guarda localmente y queda en cola para sincronización con Drive.

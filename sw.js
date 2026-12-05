@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rio-piedras-shell-v3';
+const CACHE_NAME = 'rio-piedras-shell-v4';
 const ICONS = ['./assets/icons/adicion-carne.svg', './assets/icons/adicion-huevos.svg', './assets/icons/adicion-papas.svg', './assets/icons/adicion-queso.svg', './assets/icons/adicion-salchicha.svg', './assets/icons/adicion-tocineta.svg', './assets/icons/arepa-combo.svg', './assets/icons/arepa-papas.svg', './assets/icons/arepa.svg', './assets/icons/chuzo-pollo.svg', './assets/icons/hamburguesa-combo.svg', './assets/icons/hamburguesa-papas.svg', './assets/icons/hamburguesa.svg', './assets/icons/otro-producto.svg', './assets/icons/salchilonganiza.svg', './assets/icons/salchipapa-especial.svg', './assets/icons/salchipapa-sencilla.svg', './assets/icons/tocipapa.svg'];
 const SHELL = ['./', './index.html', './logic.js', './manifest.webmanifest', './mascota-rio-piedras.jpg', ...ICONS];
 self.addEventListener('install', event => {

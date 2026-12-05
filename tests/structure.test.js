@@ -12,7 +12,7 @@ for (const file of ['logic.js','Code.gs','sw.js','manifest.webmanifest','mascota
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 assert.equal(manifest.name, 'Tienda Mixta Río Piedras - Comandas');
-for (const text of ['Río Piedras $1.000','Conurbano $2.000','Afueras $6.000','Preparando','Entregado','Sincronizar ahora','Aguacate','Maíz','Brasa ahumada','Búfalo','Salchilonganiza','Salchipapa sencilla','Pedidos activos','Papelera','Recuperar pedido',"['Adición de salchicha','Adiciones',6000]"]) {
+for (const text of ['Río Piedras $1.000','Conurbano $2.000','Afueras $6.000','Preparando','Entregado','Sincronizar ahora','Aguacate','Maíz','Brasa ahumada','Búfalo','Salchilonganiza','Salchipapa sencilla','Pedidos activos','Papelera','Recuperar pedido','data-set-status','data-delivered-toggle','statusBeforeDelivered',"['Adición de salchicha','Adiciones',6000]"]) {
   assert.ok(html.includes(text), `Expected UI text not found: ${text}`);
 }
 console.log(`OK: estructura HTML, ${ids.size} IDs, referencias DOM y archivos de publicación.`);
