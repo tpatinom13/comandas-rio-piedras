@@ -1,68 +1,167 @@
-# Versión 9: productos de precio libre
+# Tienda Mixta Río Piedras · Comandas
 
-En **Nuevo pedido → Otro producto de la tienda**, ingresa nombre, precio en pesos y cantidad y pulsa **Agregar al pedido**. Se agrega a la comanda actual y se calcula con los productos, adiciones y domicilios. Los productos libres aparecen en el historial, el cierre de caja, los CSV y el respaldo Drive (Google Sheets registra cada ítem en el JSON y en el resumen del pedido). No se agregan al catálogo permanente. Si necesitas venderlo nuevamente, lo introduces otra vez o lo añades desde **Productos y precios**.
+**Versión 16 · reconstrucción operativa y sincronización bidireccional**
 
-El resto de la instalación, configuración de Google Apps Script y advertencias de seguridad se mantienen de la versión 8.
+Aplicación web para registrar pedidos, domicilios, pagos, productos, conciliación de pedidos de tienda y cierre diario. Está pensada para tablet y computador, y puede conservar una copia local para seguir registrando cuando se cae Internet.
 
-# Tienda Mixta Río Piedras · Comandas V7
+## Archivos del proyecto
 
-Versión para tablet con respaldo automático en Google Sheets. Incluye `index.html`, `mascota-rio-piedras.jpg` y `Code.gs`.
+- `index.html`: interfaz y operación de la aplicación.
+- `logic.js`: cálculos y normalización de pedidos, compartidos por la aplicación y las pruebas.
+- `Code.gs`: servicio de Google Apps Script que usa Google Sheets como registro central.
+- `sw.js`: caché de la aplicación para abrirla sin conexión después de la primera carga.
+- `manifest.webmanifest`: instalación como aplicación web.
+- `mascota-rio-piedras.jpg`: imagen de marca.
+- `tests/logic.test.js`: pruebas de cálculos y migración.
 
-## 1. Publicar la aplicación en GitHub Pages
+## Funciones incluidas
 
-Sube **index.html** y **mascota-rio-piedras.jpg** a la raíz de tu repositorio público. En Settings → Pages, selecciona **Deploy from a branch**, `main`, `/ (root)`. Abre la URL publicada en la tablet. No subas contraseñas ni claves a GitHub.
+### Pedidos
 
-## 2. Preparar la hoja privada de Google Drive
+- Menú inicial de 11 productos y 6 adiciones.
+- Productos libres con nombre, precio y cantidad, sin alterar el catálogo fijo.
+- Nombre de cliente o mesa obligatorio.
+- Selección de varias salsas mediante botones y campo de indicaciones.
+- Pago en efectivo, transferencia o mixto.
+- Origen del pedido: tienda o venta directa.
+- Edición de una comanda existente sin crear otro ID ni otra fila en Sheets.
+- Estados: Pendiente, Preparando y Entregado.
+- Anulación y restauración de pedidos.
 
-1. Con la cuenta Google que será propietaria del respaldo, crea una hoja de cálculo de Google Sheets llamada **Río Piedras · Pedidos**.
-2. En la hoja abre **Extensiones → Apps Script**. Borra el contenido inicial y pega TODO el contenido del archivo **Code.gs**; guarda.
-3. En Apps Script abre **Configuración del proyecto → Propiedades del script**. Añade la propiedad `CLAVE_PRIVADA` y una clave aleatoria de **mínimo 20 caracteres**. Guarda la clave de forma segura.
-4. En la lista de funciones selecciona **configurar** y pulsa **Ejecutar** una vez. Autoriza el acceso a la hoja en la cuenta propietaria. Verifica que se haya creado la pestaña `Pedidos`.
-5. Pulsa **Implementar → Nueva implementación → Aplicación web**. Establece **Ejecutar como: yo** y **Quién tiene acceso: cualquier persona**. Autoriza y copia la **URL de la aplicación web**, que debe terminar en `/exec` (no `/dev`).
-6. En la aplicación de GitHub Pages abre **Respaldo Drive**. Pega la URL `/exec` y la misma clave privada. Pulsa **Guardar conexión** y luego **Sincronizar ahora**.
-7. Haz una comanda de prueba y comprueba que se vea en la pestaña `Pedidos` de Sheets. Después marca **Ya salió** y verifica que se actualice esa misma fila, no que se duplique. También prueba actualizar la página.
+### Domicilios
 
-**Importante:** cada cambio del código de Apps Script requiere actualizar su implementación (Implementar → Gestionar implementaciones → Editar → Nueva versión). El acceso «cualquier persona» hace posible que la tablet use la aplicación sin iniciar sesión de Google, pero exige cuidar mucho la clave. Usa una clave larga y distinta de otras contraseñas. No compartas la URL del Apps Script con terceros.
+Tarifas configuradas:
 
-## Cómo funciona
+| Zona | Tarifa por destino |
+|---|---:|
+| Río Piedras | $1.000 |
+| Conurbano | $2.000 |
+| Afueras | $6.000 |
 
-- La comanda se escribe **primero en el almacenamiento local del navegador**, por lo que recargar la página no borra los pedidos guardados.
-- Con la conexión configurada y acceso a Internet, se envía a Apps Script para guardarla en Sheets. Luego la aplicación comprueba que el servidor tiene el ID y la revisión correcta antes de mostrar «Todo respaldado».
-- Los pedidos que aún no están confirmados permanecen pendientes y se reintentan cuando se vuelve a abrir la página, regresa Internet o al pulsar **Sincronizar ahora**.
-- Las filas se actualizan por ID; los cambios **Ya salió / pendiente / anulado** no generan una fila nueva.
-- La hoja incluye fecha, hora, cliente, cada producto y cantidad, subtotal, domicilio, costo, total, notas, estado y revisión.
-- Los pedidos de días anteriores quedan en el historial. Cambia la fecha en **Pedidos** o **Cierre de caja** para consultarlos.
-- Sigue disponible la exportación CSV por fecha y el respaldo JSON completo.
+Una comanda puede registrar cantidades en más de una zona. El cierre cuenta destinos y suma la tarifa correspondiente a cada uno. Los pedidos antiguos con domicilio de Conurbano o Afueras se migran automáticamente desde sus campos anteriores.
 
-## Limitaciones importantes
+### Cierre de caja
 
-- **No hay sincronización bidireccional.** La tablet guarda sus propios datos locales y los envía a Sheets; el archivo de Google Sheets sirve como respaldo y consulta, no como fuente de pedidos para otras tablets. **No registres pedidos simultáneamente en varias tablets** con esta versión.
-- El almacenamiento local del navegador puede perderse si se borran datos, se desinstala el navegador o se avería la tablet. Solo los registros indicados como confirmados en Drive están protegidos frente a eso.
-- Google Apps Script tiene límites de servicio y posibles retrasos. Si la app muestra «pendiente», revisa la hoja. No te fíes del mensaje de envío: debe indicar confirmación.
-- La protección mediante una clave que se guarda en la tablet es una solución sencilla, **no una autenticación de seguridad empresarial**. Evita exponer la URL y no uses la misma clave para otras cuentas.
-- Para recuperar pedidos después de reemplazar la tablet, se necesita desarrollar una función de restauración desde Sheets o usar un respaldo JSON. Esta versión no restaura automáticamente desde Drive.
-- No alteres las columnas técnicas `ID` y `Revisión` de la hoja.
+- Productos y adiciones por separado de domicilios.
+- Total facturado sin duplicar domicilios.
+- Efectivo, transferencias y pagos sin clasificar.
+- Ventas de tienda y ventas directas.
+- Dinero de tienda pendiente de conciliar y ya conciliado.
+- Cantidad de hamburguesas en combo, arepas en combo y gaseosas asociadas.
+- Costo de gaseosas a $3.500 por combo.
+- Exportación CSV con una fila por pedido, para evitar repetir el total cuando una comanda tiene varios productos.
+- Respaldo JSON completo e importación combinada por ID, sin borrar pedidos locales.
 
-## Datos del menú
+**Nota sobre combos:** el valor restante después de descontar la gaseosa no es utilidad neta. No descuenta ingredientes, mano de obra, empaques ni otros costos.
 
-11 productos y 6 adiciones confirmados, incluyendo queso $4.000, tocineta $6.000, salchicha $4.000, carne $6.000, papas $5.000 y huevos $2.000. Domicilio Conurbano $2.000 y afueras $6.000.
+## Actualizar una instalación existente sin perder datos
 
+Hazlo en este orden. No saltes la copia de seguridad porque las ventas reales no son material de laboratorio.
 
-## Versión 8: pagos
+### 1. Descargar y conservar los datos actuales
 
-Al crear un pedido, selecciona **Efectivo**, **Transferencia** o **Mixto**. Para el pago mixto, escribe el importe en efectivo; el resto se calcula para transferencia. En el listado de pedidos puedes corregir el método de pago y las cifras se actualizan en el cierre de caja. Los pedidos anteriores quedan **sin clasificar** para no inventar su forma de pago.
+1. Abre la aplicación actual en el dispositivo donde se registran las ventas.
+2. Entra a **Cierre de caja** y descarga el respaldo JSON.
+3. Conserva ese archivo en una ubicación segura.
+4. Abre Google Sheets y crea una copia de la hoja de cálculo actual.
+5. No borres ni renombres la pestaña `Pedidos`, ni elimines las columnas `ID` y `Revisión`.
 
-**Actualizar Apps Script**: reemplaza también `Code.gs` por el de esta versión y crea una **nueva versión del despliegue web** desde Administrar implementaciones > Editar > Versión nueva, conservando la URL `/exec`. Las nuevas columnas se añaden sin borrar pedidos existentes. Haz copia de la hoja antes de actualizar.
+La nueva aplicación conserva la clave local `comandas_tablet_v1` y migra los pedidos que ya están en ese navegador. La copia JSON y la hoja son respaldos adicionales.
 
-## Versión 10: origen de los pedidos (tienda / directo)
+### 2. Actualizar GitHub Pages
 
-Al crear una comanda marca **¿El pedido viene de la tienda?** cuando la tienda recibe la venta y después deben conciliar ese dinero. La opción viene desmarcada por defecto. En **Pedidos** se identifica el origen y puede corregirse incluso después de guardarlo.
+1. Descomprime el ZIP de esta versión.
+2. En el repositorio `comandas-rio-piedras`, reemplaza los archivos de la raíz por los de esta carpeta.
+3. Sube también `logic.js`, `sw.js` y `manifest.webmanifest`. No basta con reemplazar únicamente `index.html`.
+4. Conserva `mascota-rio-piedras.jpg`.
+5. Haz commit en la rama `main`.
+6. Espera a que GitHub Pages termine de publicar.
+7. Abre la aplicación y recarga. Si ves la versión anterior, cierra la pestaña y vuelve a abrirla; el service worker puede tardar un ciclo en actualizar su caché.
 
-En **Cierre de caja** aparecen: ventas totales (sin duplicar), ventas de tienda, ventas directas y el detalle por producto de los pedidos provenientes de la tienda, incluidos los domicilios. El origen es **independiente del método de pago** (efectivo, transferencia o mixto). «Ventas de tienda» es un importe **a conciliar**, no necesariamente un saldo aún sin entregar: esta versión no controla pagos de liquidación entre caja y tienda.
+### 3. Actualizar Apps Script y conservar la URL
 
-La exportación CSV incluye la columna «Origen del pedido». Apps Script agrega la columna a Google Sheets sin borrar las existentes. **Al actualizar la app, actualiza y vuelve a implementar `Code.gs`**; revisa que la columna aparezca y que un pedido de prueba se sincronice. Pedidos anteriores sin marca se muestran como directos por defecto, porque no se conoce su origen histórico. Haz copia de seguridad antes de actualizar.
+1. Abre la hoja privada de Google Sheets y entra a **Extensiones → Apps Script**.
+2. Haz una copia del código anterior si deseas conservarlo como respaldo.
+3. Reemplaza el contenido de `Code.gs` por el nuevo archivo `Code.gs`.
+4. Verifica que la propiedad de script `CLAVE_PRIVADA` siga configurada. No la pegues en GitHub ni en el chat.
+5. Ejecuta `configurar` una vez y concede permisos si Google los solicita.
+6. Comprueba que la pestaña `Pedidos` conserva sus filas anteriores y que aparecen tres columnas técnicas nuevas al final: `Pedido JSON`, `Revisión central` y `Último dispositivo`.
+7. En **Implementar → Gestionar implementaciones**, edita la implementación existente, selecciona **Nueva versión** y actualiza. Conserva la misma URL `/exec`.
+8. No crees otra hoja ni borres las filas existentes.
 
+El script añade las columnas técnicas al final; no reemplaza las columnas históricas ni elimina pedidos. Los registros anteriores se pueden reconstruir con los campos que ya tenían. Los pedidos antiguos no contienen una marca de conciliación de tienda ni las salsas seleccionadas, por lo que esos datos históricos no se inventan.
 
-## Versión 11: domicilios separados en el cierre
+### 4. Conectar cada dispositivo
 
-En **Cierre de caja**, para la fecha elegida, se muestran por separado **Ventas sin domicilios** (productos y adiciones), **Domicilios por sumar** y **Total con domicilios**. También hay una tabla con el número de domicilios y sus importes por zona (Conurbano o Afueras). El total de domicilios ya se incluye en el total facturado, por lo que **no se debe sumar nuevamente**. Los pagos efectivo/transferencia y la separación tienda/directo siguen referidos al total cobrado, incluyendo domicilios. No se modifican los pedidos guardados ni el esquema de Drive; conserva el Code.gs existente.
+1. Abre la nueva aplicación en el computador o tablet.
+2. Entra a **Drive y sincronización**.
+3. Pega la URL `/exec` que ya utilizabas y la clave privada configurada en Apps Script.
+4. Pulsa **Guardar conexión** y espera la primera descarga.
+5. Repite la configuración en cada dispositivo autorizado.
+6. Comprueba que ambos muestran los mismos pedidos.
+7. Crea un pedido de prueba desde el dispositivo A y confirma que aparece en el B.
+8. Edita ese pedido desde el B y comprueba que se actualiza en A y en la misma fila de Sheets.
+9. Elimina o anula el pedido de prueba cuando termines.
+
+La sincronización descarga el historial central y envía cambios locales. Si dos dispositivos editan simultáneamente el mismo pedido, se presenta un conflicto con la posibilidad de usar la versión de Drive o conservar la versión local. Los pedidos distintos pueden registrarse desde varios dispositivos.
+
+## Seguridad y límites
+
+- Usa una cuenta Google exclusiva del negocio como propietaria de la hoja y del Apps Script.
+- La clave compartida de Apps Script es un control básico, no autenticación individual ni seguridad empresarial. La aplicación no incorpora todavía inicio de sesión Google por usuario.
+- El endpoint web de Apps Script se publica con acceso para cualquier persona porque GitHub Pages no inicia sesión en la cuenta propietaria. La clave se envía en las solicitudes y se almacena localmente en los dispositivos configurados.
+- No almacenes números de tarjetas, claves bancarias ni información financiera sensible de clientes.
+- Google Sheets es el registro central; cada navegador conserva además su copia local. El modo offline requiere haber abierto la aplicación al menos una vez con conexión.
+- El historial de pedidos sí se sincroniza entre dispositivos. El catálogo editable (nombres, precios y productos agregados) todavía es local por dispositivo; replica esos cambios manualmente en cada equipo para mantener el mismo menú.
+- La sincronización requiere Internet y puede tardar algunos segundos. Revisa el indicador de Drive si hay pedidos pendientes.
+- El respaldo JSON y la copia de Google Sheets deben conservarse periódicamente.
+- No se ha migrado a Firebase ni se ha implementado autenticación individual. Eso requiere crear y configurar un proyecto externo con credenciales propias del negocio.
+
+## Menú inicial
+
+| Producto | Precio |
+|---|---:|
+| Hamburguesa | $16.000 |
+| Hamburguesa con papas | $20.000 |
+| Hamburguesa en combo | $23.000 |
+| Arepa | $16.000 |
+| Arepa con papas | $20.000 |
+| Arepa en combo | $23.000 |
+| Salchipapa especial | $25.000 |
+| Tocipapa | $25.000 |
+| Salchiplonganiza | $25.000 |
+| Salchipapa | $17.000 |
+| Chuzo de pollo | $22.000 |
+
+Adiciones: queso $4.000, tocineta $6.000, salchicha $4.000, carne $6.000, papas $5.000 y huevos $2.000.
+
+## Pruebas locales
+
+Con Node.js instalado, desde la raíz del proyecto ejecuta:
+
+```bash
+node tests/logic.test.js
+node tests/apps_script.test.js
+node tests/structure.test.js
+```
+
+Estas pruebas verifican los cálculos de domicilios, pagos, combos, conciliación y migración de pedidos antiguos. También conviene ejecutar las pruebas operativas de la sección siguiente en un dispositivo real.
+
+## Lista de aceptación antes de usar en una noche de ventas
+
+- [ ] Crear pedidos de efectivo, transferencia y mixtos.
+- [ ] Registrar una comanda con varios destinos de domicilio.
+- [ ] Editar un pedido y confirmar que conserva su ID.
+- [ ] Cambiar estados Pendiente → Preparando → Entregado.
+- [ ] Anular un pedido y comprobar que no entra en el cierre.
+- [ ] Registrar pedidos de tienda y marcar su conciliación.
+- [ ] Verificar el costo de gaseosas con varios combos.
+- [ ] Cerrar y abrir el navegador, y comprobar que el historial local sigue ahí.
+- [ ] Desconectar Internet, registrar un pedido y confirmar que queda pendiente.
+- [ ] Recuperar Internet y confirmar el respaldo en Sheets.
+- [ ] Crear pedidos desde dos dispositivos y verificar la descarga cruzada.
+- [ ] Modificar el mismo pedido en dos dispositivos y comprobar que aparece el conflicto.
+- [ ] Importar un JSON de respaldo y verificar que no se borren pedidos locales.
+- [ ] Comparar el cierre de caja con el efectivo y las transferencias reales.
+
+**Estado de validación de esta entrega:** el código y las pruebas de lógica pueden verificarse localmente. La conexión real con tu hoja, la publicación en GitHub Pages y las pruebas con dos dispositivos requieren ejecutarse desde tus cuentas y equipos; no se consideran verificadas hasta completar la lista anterior.

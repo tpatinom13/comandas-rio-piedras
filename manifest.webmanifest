@@ -1,0 +1,13 @@
+{
+  "name": "Tienda Mixta Río Piedras - Comandas",
+  "short_name": "Río Piedras",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf0",
+  "theme_color": "#ffd400",
+  "icons": [
+    { "src": "mascota-rio-piedras.jpg", "sizes": "any", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
